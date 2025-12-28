@@ -14,17 +14,7 @@ import {
 } from "@codemirror/view";
 import { useCallback, useEffect, useRef } from "react";
 import { useDebouncedCallback } from "use-debounce";
-
-export type SaveStatus = "idle" | "saving" | "saved" | "error";
-
-interface MarkdownEditorProps {
-	initialContent: string;
-	onContentChange?: (content: string) => void;
-	onSave?: (content: string) => Promise<void>;
-	saveStatus?: SaveStatus;
-	debounceMs?: number;
-	readOnly?: boolean;
-}
+import type { SourceEditorProps } from "./types";
 
 // Tema personalizado que estende o one-dark com estética Neon
 const neonTheme = EditorView.theme({
@@ -65,31 +55,30 @@ const neonTheme = EditorView.theme({
 	},
 });
 
-export function MarkdownEditor({
-	initialContent,
+export function SourceEditor({
+	content,
 	onContentChange,
 	onSave,
-	saveStatus = "idle",
 	debounceMs = 1000,
 	readOnly = false,
-}: MarkdownEditorProps) {
+}: SourceEditorProps) {
 	const editorRef = useRef<HTMLDivElement>(null);
 	const viewRef = useRef<EditorView | null>(null);
-	const contentRef = useRef(initialContent);
+	const contentRef = useRef(content);
 
 	// Debounce para autosave
-	const debouncedSave = useDebouncedCallback(async (content: string) => {
+	const debouncedSave = useDebouncedCallback(async (newContent: string) => {
 		if (onSave) {
-			await onSave(content);
+			await onSave(newContent);
 		}
 	}, debounceMs);
 
 	// Handler para mudanças no conteúdo
 	const handleChange = useCallback(
-		(content: string) => {
-			contentRef.current = content;
-			onContentChange?.(content);
-			debouncedSave(content);
+		(newContent: string) => {
+			contentRef.current = newContent;
+			onContentChange?.(newContent);
+			debouncedSave(newContent);
 		},
 		[onContentChange, debouncedSave],
 	);
@@ -100,13 +89,13 @@ export function MarkdownEditor({
 
 		const updateListener = EditorView.updateListener.of((update) => {
 			if (update.docChanged) {
-				const content = update.state.doc.toString();
-				handleChange(content);
+				const newContent = update.state.doc.toString();
+				handleChange(newContent);
 			}
 		});
 
 		const state = EditorState.create({
-			doc: initialContent,
+			doc: content,
 			extensions: [
 				lineNumbers(),
 				highlightActiveLine(),
@@ -134,61 +123,32 @@ export function MarkdownEditor({
 			view.destroy();
 			viewRef.current = null;
 		};
-	}, [handleChange, initialContent, readOnly]);
+	}, [handleChange, content, readOnly]);
 
-	// Atualiza o conteúdo quando initialContent muda (ex: ao trocar de documento)
+	// Atualiza o conteúdo quando content muda (ex: ao trocar de documento)
 	useEffect(() => {
-		if (viewRef.current && initialContent !== contentRef.current) {
+		if (viewRef.current && content !== contentRef.current) {
 			const view = viewRef.current;
 			const currentContent = view.state.doc.toString();
 
-			if (currentContent !== initialContent) {
+			if (currentContent !== content) {
 				view.dispatch({
 					changes: {
 						from: 0,
 						to: currentContent.length,
-						insert: initialContent,
+						insert: content,
 					},
 				});
-				contentRef.current = initialContent;
+				contentRef.current = content;
 			}
 		}
-	}, [initialContent]);
+	}, [content]);
 
 	return (
-		<div className="relative h-full w-full">
-			{/* Status indicator */}
-			<div className="absolute top-3 right-3 z-10">
-				<StatusIndicator status={saveStatus} />
-			</div>
-
-			{/* Editor container */}
-			<div
-				className="h-full w-full overflow-hidden bg-zinc-950"
-				ref={editorRef}
-			/>
-		</div>
+		<div
+			className="h-full w-full overflow-hidden bg-zinc-950"
+			ref={editorRef}
+		/>
 	);
 }
 
-function StatusIndicator({ status }: { status: SaveStatus }) {
-	const statusConfig = {
-		idle: { text: "", className: "opacity-0" },
-		saving: {
-			text: "Salvando...",
-			className: "text-amber-500 animate-pulse",
-		},
-		saved: { text: "Salvo", className: "text-emerald-500" },
-		error: { text: "Erro ao salvar", className: "text-red-500" },
-	};
-
-	const config = statusConfig[status];
-
-	return (
-		<span
-			className={`font-medium text-xs transition-opacity duration-300 ${config.className}`}
-		>
-			{config.text}
-		</span>
-	);
-}

@@ -2,10 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
-import {
-	MarkdownEditor,
-	type SaveStatus,
-} from "@/components/editor/MarkdownEditor";
+import { EditorWrapper, type SaveStatus } from "@/components/editor";
 import { CreateDocumentDialog } from "@/components/vault/CreateDocumentDialog";
 import { DeleteDocumentDialog } from "@/components/vault/DeleteDocumentDialog";
 import { DocumentList } from "@/components/vault/DocumentList";
@@ -157,8 +154,8 @@ export default function VaultPage() {
 						activeDocumentQuery.isLoading ? (
 							<EditorSkeleton />
 						) : activeDocumentQuery.data ? (
-							<MarkdownEditor
-								initialContent={activeDocumentQuery.data.content}
+							<EditorWrapper
+								content={activeDocumentQuery.data.content}
 								key={activeDocumentId}
 								onSave={handleSaveDocument}
 								saveStatus={saveStatus}
