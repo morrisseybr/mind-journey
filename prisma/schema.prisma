@@ -10,3 +10,11 @@ datasource db {
     provider = "postgresql"
     url      = env("DATABASE_URL")
 }
+
+model Document {
+    id        String   @id @default(cuid())
+    title     String
+    content   String   @default("")
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}

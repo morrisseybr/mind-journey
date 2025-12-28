@@ -4,16 +4,16 @@
 
 **Descrição:** Como usuário, quero criar, editar, visualizar e organizar documentos Markdown para construir minha base de conhecimento pessoal.
 
-### US 1.1: [ ] Criação e Edição de Documentos
+### US 1.1: [x] Criação e Edição de Documentos
 - **Como** escritor/usuário
 - **Quero** criar novos documentos Markdown e editá-los
 - **Para** construir e manter minha base de conhecimento
 
 **Critérios de Aceitação:**
-- [ ] O sistema deve permitir criar um novo documento com título
-- [ ] O documento deve ser salvo automaticamente durante a edição
-- [ ] O documento deve suportar sintaxe Markdown completa
-- [ ] O usuário deve poder excluir documentos existentes
+- [x] O sistema deve permitir criar um novo documento com título
+- [x] O documento deve ser salvo automaticamente durante a edição
+- [x] O documento deve suportar sintaxe Markdown completa
+- [x] O usuário deve poder excluir documentos existentes
 
 ### US 1.2: [ ] Modos de Visualização
 - **Como** usuário

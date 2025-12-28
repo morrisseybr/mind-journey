@@ -1,5 +1,5 @@
 import { env } from "@/env";
-import { PrismaClient } from "../../../../generated/prisma"
+import { PrismaClient } from "../../../../generated/prisma";
 
 const createPrismaClient = () =>
 	new PrismaClient({
@@ -16,4 +16,3 @@ export function createPrismaDb() {
 	if (env.NODE_ENV !== "production") globalForPrisma.prisma = db;
 	return db;
 }
-

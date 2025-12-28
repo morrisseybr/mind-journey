@@ -1,7 +1,7 @@
 import "@/styles/globals.css";
 
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import { Geist, JetBrains_Mono } from "next/font/google";
 
 import { TRPCReactProvider } from "@/trpc/react";
 
@@ -16,12 +16,20 @@ const geist = Geist({
 	variable: "--font-geist-sans",
 });
 
+const jetbrainsMono = JetBrains_Mono({
+	subsets: ["latin"],
+	variable: "--font-jetbrains-mono",
+});
+
 export default function RootLayout({
 	children,
 }: Readonly<{ children: React.ReactNode }>) {
 	return (
-		<html className={`${geist.variable}`} lang="en">
-			<body>
+		<html
+			className={`${geist.variable} ${jetbrainsMono.variable} dark`}
+			lang="pt-BR"
+		>
+			<body className="bg-zinc-950 text-zinc-100 antialiased">
 				<TRPCReactProvider>{children}</TRPCReactProvider>
 			</body>
 		</html>

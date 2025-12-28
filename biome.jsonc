@@ -35,6 +35,19 @@
 			}
 		}
 	},
+	"overrides": [
+		{
+			"includes": ["src/components/vault/DocumentItem.tsx"],
+			"linter": {
+				"rules": {
+					"a11y": {
+						// Using div with role="button" to avoid nested button hydration error
+						"useSemanticElements": "off"
+					}
+				}
+			}
+		}
+	],
 	"html": {
 		"formatter": {
 			"enabled": true
