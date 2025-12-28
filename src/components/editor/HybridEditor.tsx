@@ -10,41 +10,58 @@ import type { HybridEditorProps } from "./types";
 interface Block {
 	id: string;
 	content: string;
-	type: "paragraph" | "heading" | "list" | "code" | "blockquote" | "hr" | "table" | "other";
+	type:
+		| "paragraph"
+		| "heading"
+		| "list"
+		| "code"
+		| "blockquote"
+		| "hr"
+		| "table"
+		| "other";
 }
 
-type LineType = "heading" | "list" | "blockquote" | "hr" | "code_fence" | "table" | "empty" | "paragraph";
+type LineType =
+	| "heading"
+	| "list"
+	| "blockquote"
+	| "hr"
+	| "code_fence"
+	| "table"
+	| "empty"
+	| "paragraph";
 
 function getLineType(line: string): LineType {
 	const trimmed = line.trim();
-	
+
 	// Linha vazia
 	if (trimmed === "") return "empty";
-	
+
 	// Horizontal rule: ---, ***, ___
 	if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) return "hr";
-	
+
 	// Heading: # até ######
 	if (/^#{1,6}\s/.test(trimmed)) return "heading";
-	
+
 	// Code fence
-	if (trimmed.startsWith("```") || trimmed.startsWith("~~~")) return "code_fence";
-	
+	if (trimmed.startsWith("```") || trimmed.startsWith("~~~"))
+		return "code_fence";
+
 	// Blockquote
 	if (trimmed.startsWith(">")) return "blockquote";
-	
+
 	// Lista não ordenada: -, *, +
 	if (/^[-*+]\s/.test(trimmed)) return "list";
-	
+
 	// Lista ordenada: 1., 2., etc.
 	if (/^\d+\.\s/.test(trimmed)) return "list";
-	
+
 	// Tabela: linha começando e terminando com |
 	if (trimmed.startsWith("|") && trimmed.endsWith("|")) return "table";
-	
+
 	// Linha de separação de tabela: |---|---|
 	if (/^\|[\s\-:|]+\|$/.test(trimmed)) return "table";
-	
+
 	return "paragraph";
 }
 
@@ -59,10 +76,10 @@ function parseMarkdownToBlocks(markdown: string): Block[] {
 	const flushBlock = (includeTrailing = true) => {
 		if (currentBlock.length > 0) {
 			// Inclui linhas vazias trailing no bloco
-			const allLines = includeTrailing 
+			const allLines = includeTrailing
 				? [...currentBlock, ...trailingEmptyLines]
 				: currentBlock;
-			
+
 			const content = allLines.join("\n");
 			let type: Block["type"] = "paragraph";
 
@@ -313,7 +330,9 @@ export function HybridEditor({
 			);
 
 			// Remove blocos vazios
-			const newBlocks = updatedBlocks.filter((block) => block.content.trim() !== "");
+			const newBlocks = updatedBlocks.filter(
+				(block) => block.content.trim() !== "",
+			);
 			setBlocks(newBlocks);
 
 			const newContent = newBlocks.map((b) => b.content).join("\n");
@@ -352,11 +371,11 @@ export function HybridEditor({
 					<div key={block.id}>
 						{editingBlockId === block.id ? (
 							<textarea
-								ref={textareaRef}
-								className="w-full resize-none rounded-lg border border-cyan-500/30 bg-zinc-900/50 p-4 font-mono text-sm leading-relaxed text-zinc-300 outline-none transition-colors focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20"
+								className="w-full resize-none rounded-lg border border-cyan-500/30 bg-zinc-900/50 p-4 font-mono text-sm text-zinc-300 leading-relaxed outline-none transition-colors focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20"
 								onBlur={handleBlur}
 								onChange={handleTextareaChange}
 								onKeyDown={handleKeyDown}
+								ref={textareaRef}
 								value={editingContent}
 							/>
 						) : (
@@ -373,7 +392,6 @@ export function HybridEditor({
 							>
 								<div className="prose-invert prose-zinc">
 									<Markdown
-										remarkPlugins={[remarkGfm, remarkBreaks]}
 										components={{
 											h1: ({ children }) => (
 												<h1 className="bg-gradient-to-r from-zinc-100 to-zinc-400 bg-clip-text font-bold text-3xl text-transparent">
@@ -391,7 +409,7 @@ export function HybridEditor({
 												</h3>
 											),
 											p: ({ children }) => (
-												<p className="leading-relaxed text-zinc-400">
+												<p className="text-zinc-400 leading-relaxed">
 													{children}
 												</p>
 											),
@@ -455,6 +473,7 @@ export function HybridEditor({
 												<em className="text-zinc-300 italic">{children}</em>
 											),
 										}}
+										remarkPlugins={[remarkGfm, remarkBreaks]}
 									>
 										{block.content}
 									</Markdown>
@@ -467,20 +486,20 @@ export function HybridEditor({
 				{/* Área para criar novo bloco no final */}
 				{isCreatingNewBlock ? (
 					<textarea
-						ref={newBlockTextareaRef}
-						className="w-full resize-none rounded-lg border border-cyan-500/30 bg-zinc-900/50 p-4 font-mono text-sm leading-relaxed text-zinc-300 outline-none transition-colors focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20"
+						className="w-full resize-none rounded-lg border border-cyan-500/30 bg-zinc-900/50 p-4 font-mono text-sm text-zinc-300 leading-relaxed outline-none transition-colors focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20"
 						onBlur={handleNewBlockBlur}
 						onChange={handleNewBlockChange}
 						onKeyDown={handleNewBlockKeyDown}
-						value={newBlockContent}
 						placeholder="Digite aqui..."
+						ref={newBlockTextareaRef}
 						rows={1}
+						value={newBlockContent}
 					/>
 				) : (
 					<button
-						type="button"
 						className="group flex w-full items-center justify-center gap-2 rounded-lg border border-transparent py-2 text-zinc-600 opacity-0 transition-all hover:border-white/10 hover:bg-white/5 hover:text-zinc-400 hover:opacity-100 focus:opacity-100"
 						onClick={handleStartNewBlock}
+						type="button"
 					>
 						<span className="text-lg">+</span>
 						<span className="text-sm">Adicionar parágrafo</span>
@@ -490,4 +509,3 @@ export function HybridEditor({
 		</div>
 	);
 }
-

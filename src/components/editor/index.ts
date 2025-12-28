@@ -1,14 +1,13 @@
-export { EditorWrapper } from "./EditorWrapper";
-export { SourceEditor } from "./SourceEditor";
-export { HybridEditor } from "./HybridEditor";
 export { EditorModeHeader } from "./EditorModeHeader";
-export { useEditorMode } from "./useEditorMode";
+export { EditorWrapper } from "./EditorWrapper";
+export { HybridEditor } from "./HybridEditor";
+export { SourceEditor } from "./SourceEditor";
 export type {
-	EditorMode,
-	SaveStatus,
 	EditorBaseProps,
+	EditorMode,
 	EditorWrapperProps,
-	SourceEditorProps,
 	HybridEditorProps,
+	SaveStatus,
+	SourceEditorProps,
 } from "./types";
-
+export { useEditorMode } from "./useEditorMode";

@@ -38,13 +38,13 @@ export function EditorModeHeader({
 
 					return (
 						<button
-							key={modeKey}
 							className={cn(
 								"group relative flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-medium text-xs transition-all",
 								isActive
 									? "border-cyan-500 bg-cyan-500/10 text-cyan-400"
 									: "text-zinc-500 hover:bg-white/5 hover:text-zinc-300",
 							)}
+							key={modeKey}
 							onClick={() => onModeChange(modeKey)}
 							title={`${config.label} (${config.shortcut})`}
 							type="button"
@@ -96,4 +96,3 @@ function StatusIndicator({ status }: { status: SaveStatus }) {
 		</span>
 	);
 }
-

@@ -65,37 +65,53 @@ export function SourceEditor({
 	const editorRef = useRef<HTMLDivElement>(null);
 	const viewRef = useRef<EditorView | null>(null);
 	const contentRef = useRef(content);
+	const initialContentRef = useRef(content);
 
-	// Debounce para autosave
+	// Refs para callbacks para evitar recriação do editor
+	const onContentChangeRef = useRef(onContentChange);
+	const onSaveRef = useRef(onSave);
+	const debounceRef = useRef(debounceMs);
+
+	// Atualiza as refs quando os callbacks mudam
+	useEffect(() => {
+		onContentChangeRef.current = onContentChange;
+	}, [onContentChange]);
+
+	useEffect(() => {
+		onSaveRef.current = onSave;
+	}, [onSave]);
+
+	useEffect(() => {
+		debounceRef.current = debounceMs;
+	}, [debounceMs]);
+
+	// Debounce para autosave - usando ref para evitar stale closures
 	const debouncedSave = useDebouncedCallback(async (newContent: string) => {
-		if (onSave) {
-			await onSave(newContent);
+		if (onSaveRef.current) {
+			await onSaveRef.current(newContent);
 		}
 	}, debounceMs);
 
-	// Handler para mudanças no conteúdo
-	const handleChange = useCallback(
-		(newContent: string) => {
-			contentRef.current = newContent;
-			onContentChange?.(newContent);
-			debouncedSave(newContent);
-		},
-		[onContentChange, debouncedSave],
-	);
+	const debouncedSaveRef = useRef(debouncedSave);
+	useEffect(() => {
+		debouncedSaveRef.current = debouncedSave;
+	}, [debouncedSave]);
 
-	// Inicialização do CodeMirror
+	// Inicialização do CodeMirror - apenas uma vez
 	useEffect(() => {
 		if (!editorRef.current) return;
 
 		const updateListener = EditorView.updateListener.of((update) => {
 			if (update.docChanged) {
 				const newContent = update.state.doc.toString();
-				handleChange(newContent);
+				contentRef.current = newContent;
+				onContentChangeRef.current?.(newContent);
+				debouncedSaveRef.current(newContent);
 			}
 		});
 
 		const state = EditorState.create({
-			doc: content,
+			doc: initialContentRef.current,
 			extensions: [
 				lineNumbers(),
 				highlightActiveLine(),
@@ -123,9 +139,11 @@ export function SourceEditor({
 			view.destroy();
 			viewRef.current = null;
 		};
-	}, [handleChange, content, readOnly]);
+		// Dependências mínimas - apenas recria se readOnly mudar
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [readOnly]);
 
-	// Atualiza o conteúdo quando content muda (ex: ao trocar de documento)
+	// Atualiza o conteúdo quando content muda externamente (ex: ao trocar de documento ou sincronizar entre modos)
 	useEffect(() => {
 		if (viewRef.current && content !== contentRef.current) {
 			const view = viewRef.current;
@@ -151,4 +169,3 @@ export function SourceEditor({
 		/>
 	);
 }
-

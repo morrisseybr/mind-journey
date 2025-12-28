@@ -1,15 +1,46 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { EditorWrapper, type SaveStatus } from "@/components/editor";
 import { CreateDocumentDialog } from "@/components/vault/CreateDocumentDialog";
 import { DeleteDocumentDialog } from "@/components/vault/DeleteDocumentDialog";
 import { DocumentList } from "@/components/vault/DocumentList";
+import { TabBar } from "@/components/vault/TabBar";
+import { useOpenTabs } from "@/hooks/useOpenTabs";
+import { useTabKeyboardShortcuts } from "@/hooks/useTabKeyboardShortcuts";
 import { api } from "@/trpc/react";
 
 export default function VaultPage() {
-	const [activeDocumentId, setActiveDocumentId] = useState<string | null>(null);
+	return (
+		<Suspense fallback={<VaultSkeleton />}>
+			<VaultContent />
+		</Suspense>
+	);
+}
+
+function VaultContent() {
+	const {
+		openTabs,
+		activeTabId,
+		isInitialized,
+		openTab,
+		closeTab,
+		setActiveTab,
+		reorderTabs,
+		nextTab,
+		previousTab,
+		removeDeletedTabs,
+	} = useOpenTabs();
+
+	// Atalhos de teclado para navegação de abas
+	useTabKeyboardShortcuts({
+		activeTabId,
+		onCloseTab: closeTab,
+		onNextTab: nextTab,
+		onPreviousTab: previousTab,
+	});
+
 	const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
 	const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
 	const [deleteDialogState, setDeleteDialogState] = useState<{
@@ -25,15 +56,23 @@ export default function VaultPage() {
 	// Queries
 	const documentsQuery = api.document.list.useQuery();
 	const activeDocumentQuery = api.document.getById.useQuery(
-		{ id: activeDocumentId ?? "" },
-		{ enabled: !!activeDocumentId },
+		{ id: activeTabId ?? "" },
+		{ enabled: !!activeTabId },
 	);
+
+	// Limpar abas de documentos que foram deletados
+	useEffect(() => {
+		if (documentsQuery.data && isInitialized) {
+			const existingIds = documentsQuery.data.map((doc) => doc.id);
+			removeDeletedTabs(existingIds);
+		}
+	}, [documentsQuery.data, isInitialized, removeDeletedTabs]);
 
 	// Mutations
 	const createMutation = api.document.create.useMutation({
 		onSuccess: (newDoc) => {
 			documentsQuery.refetch();
-			setActiveDocumentId(newDoc.id);
+			openTab(newDoc.id);
 			setIsCreateDialogOpen(false);
 			toast.success("Documento criado com sucesso!");
 		},
@@ -45,9 +84,7 @@ export default function VaultPage() {
 	const updateMutation = api.document.update.useMutation({
 		onSuccess: () => {
 			setSaveStatus("saved");
-			// Atualiza a lista para mostrar a data de atualização correta
 			documentsQuery.refetch();
-			// Remove o status "saved" após 2 segundos
 			setTimeout(() => setSaveStatus("idle"), 2000);
 		},
 		onError: () => {
@@ -59,8 +96,8 @@ export default function VaultPage() {
 	const deleteMutation = api.document.delete.useMutation({
 		onSuccess: () => {
 			documentsQuery.refetch();
-			if (deleteDialogState.documentId === activeDocumentId) {
-				setActiveDocumentId(null);
+			if (deleteDialogState.documentId) {
+				closeTab(deleteDialogState.documentId);
 			}
 			setDeleteDialogState({
 				open: false,
@@ -75,10 +112,13 @@ export default function VaultPage() {
 	});
 
 	// Handlers
-	const handleSelectDocument = useCallback((id: string) => {
-		setActiveDocumentId(id);
-		setSaveStatus("idle");
-	}, []);
+	const handleSelectDocument = useCallback(
+		(id: string) => {
+			openTab(id);
+			setSaveStatus("idle");
+		},
+		[openTab],
+	);
 
 	const handleCreateDocument = useCallback(
 		(title: string) => {
@@ -109,11 +149,11 @@ export default function VaultPage() {
 
 	const handleSaveDocument = useCallback(
 		async (content: string) => {
-			if (!activeDocumentId) return;
+			if (!activeTabId) return;
 			setSaveStatus("saving");
-			updateMutation.mutate({ id: activeDocumentId, content });
+			updateMutation.mutate({ id: activeTabId, content });
 		},
-		[activeDocumentId, updateMutation],
+		[activeTabId, updateMutation],
 	);
 
 	// Transform documents for DocumentList
@@ -123,12 +163,21 @@ export default function VaultPage() {
 		updatedAt: new Date(doc.updatedAt),
 	}));
 
+	// Criar lista de tabs com títulos
+	const tabsWithTitles = openTabs.map((tabId) => {
+		const doc = documentsQuery.data?.find((d) => d.id === tabId);
+		return {
+			id: tabId,
+			title: doc?.title ?? "Carregando...",
+		};
+	});
+
 	return (
 		<div className="flex h-screen bg-zinc-950">
 			{/* Sidebar - Document List */}
 			<aside className="w-64 shrink-0">
 				<DocumentList
-					activeDocumentId={activeDocumentId}
+					activeDocumentId={activeTabId}
 					documents={documents}
 					isLoading={documentsQuery.isLoading}
 					onCreateDocument={() => setIsCreateDialogOpen(true)}
@@ -139,30 +188,32 @@ export default function VaultPage() {
 
 			{/* Main Editor Area */}
 			<main className="flex flex-1 flex-col overflow-hidden">
-				{/* Editor Header */}
-				{activeDocumentQuery.data && (
-					<header className="flex items-center border-white/5 border-b bg-zinc-900/20 px-6 py-3">
-						<h1 className="font-medium text-lg text-zinc-200">
-							{activeDocumentQuery.data.title}
-						</h1>
-					</header>
-				)}
+				{/* Tab Bar */}
+				<TabBar
+					activeTabId={activeTabId}
+					onCloseTab={closeTab}
+					onReorderTabs={reorderTabs}
+					onSelectTab={setActiveTab}
+					tabs={tabsWithTitles}
+				/>
 
 				{/* Editor */}
 				<div className="flex-1 overflow-hidden">
-					{activeDocumentId ? (
+					{activeTabId ? (
 						activeDocumentQuery.isLoading ? (
 							<EditorSkeleton />
 						) : activeDocumentQuery.data ? (
 							<EditorWrapper
 								content={activeDocumentQuery.data.content}
-								key={activeDocumentId}
+								key={activeTabId}
 								onSave={handleSaveDocument}
 								saveStatus={saveStatus}
 							/>
 						) : (
 							<EditorPlaceholder message="Documento não encontrado" />
 						)
+					) : openTabs.length > 0 ? (
+						<EditorPlaceholder message="Selecione uma aba para continuar editando" />
 					) : (
 						<EditorPlaceholder message="Selecione um documento para começar a editar" />
 					)}
@@ -186,6 +237,17 @@ export default function VaultPage() {
 				}
 				open={deleteDialogState.open}
 			/>
+		</div>
+	);
+}
+
+function VaultSkeleton() {
+	return (
+		<div className="flex h-screen bg-zinc-950">
+			<aside className="w-64 shrink-0 border-white/5 border-r bg-zinc-900/40" />
+			<main className="flex flex-1 items-center justify-center">
+				<div className="animate-pulse text-zinc-600">Carregando...</div>
+			</main>
 		</div>
 	);
 }

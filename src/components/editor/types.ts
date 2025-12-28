@@ -14,10 +14,8 @@ export interface SourceEditorProps extends EditorBaseProps {
 	readOnly?: boolean;
 }
 
-
 export interface HybridEditorProps extends EditorBaseProps {}
 
 export interface EditorWrapperProps extends EditorBaseProps {
 	initialMode?: EditorMode;
 }
-

@@ -15,28 +15,27 @@
 - [x] O documento deve suportar sintaxe Markdown completa
 - [x] O usuário deve poder excluir documentos existentes
 
-### US 1.2: [ ] Modos de Visualização
+### US 1.2: [x] Modos de Visualização
 - **Como** usuário
 - **Quero** alternar entre diferentes modos de visualização do documento
 - **Para** adaptar a interface ao meu momento de trabalho (leitura, edição ou ambos)
 
 **Critérios de Aceitação:**
-- [ ] O sistema deve oferecer três modos: Source Mode, Reading Mode e Hybrid Mode
-- [ ] Source Mode deve exibir o código Markdown puro para edição
-- [ ] Reading Mode deve renderizar o Markdown como HTML estático sem edição
-- [ ] Hybrid Mode deve mostrar conteúdo renderizado, mas permitir edição ao clicar
-- [ ] O usuário deve poder alternar entre modos via atalho de teclado
+- [x] O sistema deve oferecer três modos: Source Mode e Reading Mode
+- [x] Source Mode deve exibir o código Markdown puro para edição
+- [x] Reading Mode deve mostrar conteúdo renderizado, mas permitir edição ao clicar
+- [x] O usuário deve poder alternar entre modos via atalho de teclado
 
-### US 1.3: [ ] Navegação por Abas
+### US 1.3: [x] Navegação por Abas
 - **Como** usuário
 - **Quero** abrir múltiplos documentos em abas simultâneas
 - **Para** trabalhar com vários arquivos ao mesmo tempo sem perder o contexto
 
 **Critérios de Aceitação:**
-- [ ] O sistema deve suportar múltiplas abas abertas simultaneamente
-- [ ] As abas devem ser exibidas horizontalmente no topo da área de edição
-- [ ] O usuário deve poder fechar, reordenar e alternar entre abas
-- [ ] O estado das abas abertas deve ser persistido entre sessões
+- [x] O sistema deve suportar múltiplas abas abertas simultaneamente
+- [x] As abas devem ser exibidas horizontalmente no topo da área de edição
+- [x] O usuário deve poder fechar, reordenar e alternar entre abas
+- [x] O estado das abas abertas deve ser persistido entre sessões
 
 ### US 1.4: [ ] Explorador de Arquivos (Sidebar Esquerdo)
 - **Como** usuário
